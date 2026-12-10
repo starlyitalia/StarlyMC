@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarlyMC | Server Minecraft Italiano</title>
+<meta name="description" content="StarlyMC: survival, eventi e community italiana.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav" id="site-header"></header>
+<main>
+<section id="home" class="hero">
+  <video id="bgvid" autoplay muted loop playsinline><source src="img/sfondo.mp4" type="video/mp4"></video>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <img class="hero-logo" src="img/logo.png" alt="StarlyMC">
+    <div class="ip"><code id="ip"></code><button class="btn btn-gold" data-copy>Copia IP</button></div>
+    <p class="status" id="status" aria-live="polite">Controllo stato…</p>
+    <a class="discord" id="discord-hero" href="#" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/ffffff" alt="" onerror="this.remove()"><div><b>Entra nel nostro Discord</b><span>Annunci, eventi e community</span></div><span class="btn">Entra</span></a>
+  </div>
+</section>
+<section id="storia" class="wrap intro"><div class="join">
+  <div>
+    <h2>Il futuro della survival italiana</h2>
+    <p>StarlyMC è un nuovo server Minecraft italiano nato per costruire qualcosa di diverso: una community vera e un'identità tutta sua, dove ogni giocatore conta, ogni evento è un'occasione per stare insieme e ogni idea può diventare parte del server.</p>
+      <p>La nostra prima modalità è un Survival in cui ogni giocatore Risveglia un Potere personale e, insieme agli altri, può dare vita alle Costellazioni. È solo l'inizio: altre modalità sono già in arrivo.</p>
+  </div>
+  <div class="card joinbox">
+    <span class="ver-badge" id="ver"></span>
+    <h3>Come entrare?</h3>
+    <label>Nome server</label><div class="field">StarlyMC</div>
+    <label>IP del server</label><div class="field"><span class="ipcopy"></span><button data-copy aria-label="Copia IP">⧉</button></div>
+    <img class="skin" src="img/skin.png" alt="Personaggio di Minecraft in posa">
+  </div>
+</div></section>
+<section id="modalita" class="wrap"><div class="sec-h"><h2>Modalità di gioco</h2><a href="modalita.html">Scopri di più →</a></div><div class="modes"></div></section>
+</main>
+<footer id="site-footer"></footer>
+<script src="script.js"></script>
+</body>
+</html>

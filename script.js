@@ -1,0 +1,304 @@
+/* ====== MODIFICA QUI I TUOI DATI ====== */
+const IP = "play.starlymc.it";
+const VERSION = "1.21.11 – 26.3";
+const OPENING = new Date("2026-11-28T00:00:00+01:00");
+const DISCORD = "https://discord.gg/PVDfrhpdsn";
+const TICKET_URL = "https://discord.gg/x9NjqRfFSt";   // ticket per le candidature
+const APPLY_URL = TICKET_URL;
+const STORE_URL = "";        // quando avremo Tebex, metti qui il link dello store
+
+const MODES = [              // [nome, frase, [punti], colore, emoji, prossimamente?, link, sfondo, etichetta]
+  ["Survival", "La Survival di StarlyMC", ["Poteri", "Costellazioni", "Economia", "Pets e Cosmetici", "Ranks", "Eventi"], "#5b2fc0", "🌌", false, "survival.html", "img/bg-survival.jpg", "Season I"],
+  ["Eventi", "Sfide e tornei per tutta la community.", ["Tornei e competizioni", "Premi per chi partecipa", "Annunci su Discord"], "#a77c05", "🎉", false, "eventi.html", "img/bg-eventi.jpg", ""],
+  ["In arrivo…", "Un nuovo campo di battaglia sta per arrivare. Tieni d'occhio il Discord.", [], "#6b2a8a", "🛏️", true, ""],
+  ["In arrivo…", "Allena la tua lama: qualcosa di grosso si avvicina.", [], "#3a3a8a", "🗡️", true, ""],
+  ["In arrivo…", "Un mistero si sta svegliando tra le stelle.", [], "#2d2250", "❓", true, ""]   // cambia l'emoji col mob giusto
+];
+const STORE_SECTIONS = [     // vetrina stile Fortnite. [nome, sottotitolo, prezzo in Starcoins o null, etichetta, vecchio prezzo]
+  {id: "evidenza", title: "In evidenza", wide: true, items: [["Bundle di lancio", "Il pacchetto più completo (segnaposto)", null, "In evidenza"]]},
+  {id: "bundle", title: "Bundle", items: [["Bundle Stellare", "Contenuti in arrivo", null, "Bundle"], ["Bundle Aurora", "Contenuti in arrivo", null, "Bundle"], ["Bundle Cometa", "Contenuti in arrivo", null, "Bundle"]]},
+  {id: "offerte", title: "Offerte", items: [["Offerta 1", "Prossimamente", null, "Offerta"], ["Offerta 2", "Prossimamente", null, "Offerta"], ["Offerta 3", "Prossimamente", null, "Offerta"], ["Offerta 4", "Prossimamente", null, "Offerta"]]}
+];
+const SLUG = {Discord: "discord", TikTok: "tiktok", YouTube: "youtube", Instagram: "instagram", Facebook: "facebook"};
+
+const RULES_DOC = [          // [categoria, avviso, [[sezione, [[regola, testo]]]]]. Sezioni vuote = "In sviluppo".
+  ["Regolamento Generale", "Questo regolamento si applica a tutte le modalità di StarlyMC ed è in continuo aggiornamento.", []],
+  ["Regolamento Discord", "", []],
+  ["Regolamento Survival", "", []],
+  ["Regolamento Eventi", "", []]
+];
+const PAST = [["Torneo BuildBattle 1v1", "Concluso", "La sfida 1v1 a tema costruzioni prima dell'apertura."]];
+const VOTE_STEPS = [["Clicca sul sito", "Premi il pulsante qui sotto per aprire la pagina di voto."], ["Inserisci il nick", "Scrivi il tuo nome Minecraft e conferma il voto."], ["Vota ogni giorno", "Più voti ci aiutano a farci conoscere."], ["Ricevi la ricompensa", "Votando ottieni una chiave voto."]];
+const VOTE = [               // [sito, descrizione, link]  (se ce n'è uno solo viene mostrato grande al centro)
+  ["Minecraft Italia", "La nostra lista principale per il voto.", "https://minecraft-italia.net/lista/"]
+];
+
+
+const STARCOINS = [          // [starcoins, prezzo €, sconto %]
+  [500, "2,49", ""],
+  [1200, "4,99", "16,5"],
+  [2600, "9,99", "22,8"],
+  [5600, "19,99", "28,3"],
+  [12400, "39,99", "35,2"],
+  [22000, "69,99", "36,1"],
+  [34000, "99,99", "40,9"]
+];
+
+const EVENTS = [];           // Formato: ["Titolo", "Data", "Descrizione"]. Vuoto = "nessun evento".
+
+
+const LINKS = [
+  ["Discord", DISCORD],
+  ["Vota il server", "https://minecraft-italia.net/lista/"],
+  ["TikTok", "https://www.tiktok.com/@starly.italia"],
+  ["YouTube", "https://www.youtube.com/@Starly.Italia"],
+  ["Instagram", "https://www.instagram.com/starly.italia/"],
+  ["Facebook", "https://www.facebook.com/profile.php?id=61593056062979"]
+];
+const WIKI = [
+  ["Come si gioca", "Guide e tutorial ufficiali per iniziare.", "guida.html"],
+  ["I Poteri", "Come si Risvegliano e crescono.", "guida-survival.html"],
+  ["Le Costellazioni", "Claim, membri e ruoli.", "guida-survival.html"]
+];
+const GUIDES = [             // [titolo, descrizione]
+  ["Introduzione", "Cos'è StarlyMC e come iniziare."],
+  ["I Poteri", "Il Risveglio e come crescono giocando."],
+  ["Le Costellazioni", "Claim, membri e ruoli dei gruppi."],
+  ["I Vagabondi", "Il percorso di chi gioca da solo."],
+  ["Cosmetici dei Poteri", "Tools custom e altri cosmetici."],
+  ["Starcoins e store", "Come funzionano gli acquisti."]
+];
+const COMMANDS = [];         // [comando, descrizione], es. ["/spawn", "Torna allo spawn."]
+const TOOLS = [["Spada", 1], ["Ascia", 1], ["Piccone", 0], ["Lancia", 1], ["Arco", 0], ["Pala", 1], ["Zappa", 1]];
+const POWERS = [             // [emoji, nome, colore, [suffisso femm., maschile], altri cosmetici]
+  ["🔥", "Potere del Fuoco", "#ff7a1a", ["infuocata", "infuocato"], ["Fuoco Grigio", "Fuoco Nero/fumetto"]],
+  ["🌱", "Potere della Natura", "#4ee06a", ["vegetata", "vegetato"], ["Natura Rossa con crepe nere"]],
+  ["🌪️", "Potere del Vento", "#7cc7ff", ["ventosa/nuvolosa", "ventoso/nuvoloso"], ["Vento verde"]]
+];
+const CATALOG = [            // [id, titolo, descrizione, [[nome, sottotitolo]]]
+  ["gamepass", "Game Pass", "Il pass con ricompense che crescono giocando.", []],
+  ["tags", "Tag sopra la testa", "Un titolo speciale sopra il tuo nome.", []],
+  ["nomi", "Nomi colorati in chat", "Fai risaltare il tuo nome nella chat.", []],
+  ["zaini", "Zaini", "Backpack per portare con stile i tuoi oggetti.", []],
+  ["pet", "Pet", "Compagni che ti seguono ovunque.", []],
+  ["cappelli", "Cappelli", "Hat cosmetici per la tua testa.", []],
+  ["mantelli", "Mantelli", "Capes per distinguerti dalla folla.", []],
+  ["scie", "Scie ai piedi", "Lascia una scia di particelle dietro di te.", []],
+  ["aure", "Particelle aura", "Un'aura di particelle attorno al tuo personaggio.", []],
+  ["poteri", "Cosmetici dei Poteri", "Tools custom e altri cosmetici per ogni Potere.", []],
+  ["vip", "Rank VIP", "I rank VIP di StarlyMC.", []]
+];
+const EVENTS_DONE = [        // [data, nome, formato, vincitori, iscritti, premio]  ("—" = non noto)
+  ["24 ottobre 2026", "Torneo BuildBattle 1v1", "BuildBattle · 1v1", "Beanos_Itaa", "16", "—"]
+];
+const NO_SKIN = [];   // nomi senza nick Minecraft: niente testa skin
+const ROLES = [              // [ruolo, colore, ha la descrizione personale?]
+  ["Owner", "#f5b800", 1], ["Developer", "#5b7cff", 1], ["Admin", "#ff4d4d", 1], ["Manager", "#b57be0", 1],
+  ["Admin SS", "#e0457b", 0], ["Staffer", "#ff8a4c", 0], ["Head Builder", "#a066ff", 0], ["Builder", "#b8e82a", 0],
+  ["Event Manager", "#3ee6d6", 0], ["Social Manager", "#ff6ec7", 1], ["Helper", "#5df07a", 0]
+];
+const PEOPLE = [             // [nick in gioco, [ruoli]]  (compare sotto tutti i ruoli che ha)
+  ["Ryz3Xs", ["Owner", "Developer"]],
+  ["Pinklessss", ["Owner", "Developer", "Head Builder"]],
+  ["wolf_cata", ["Admin", "Builder"]],
+  ["Qkrx", ["Social Manager", "Developer"]],
+  ["Aledj1736", ["Social Manager", "Builder", "Helper"]],
+  ["buffololo", ["Developer"]],
+  ["Mark_oxo", ["Admin SS"]],
+  ["Elciac", ["Staffer", "Builder"]],
+  ["Slay_7274", ["Staffer"]],
+  ["Spectre_francy", ["Builder"]],
+  ["Beanos_itaa", ["Builder"]],
+  ["labromary", ["Helper"]],
+  ["NoHaxJustMammt", ["Helper"]],
+  ["Piersi", ["Developer"]]
+];
+const BIO = {};              // descrizione personale (solo ruoli alti), es. {"Ryz3Xs": "Chi sono, cosa faccio…"}
+const CANDIDATURE = [        // [ruolo, descrizione, "cerco" | "aperta" | "chiusa"]
+  ["Developer", "Sviluppa funzionalità, plugin e sistemi del server.", "cerco"],
+  ["Admin SS", "Si occupa dei controlli screenshare e dei casi di cheating.", "cerco"],
+  ["Event Manager", "Organizza e gestisce gli eventi e i tornei.", "cerco"],
+  ["Social Manager", "Cura i social e i contenuti del server.", "cerco"],
+  ["Admin", "Gestisce il server e coordina lo staff.", "aperta"],
+  ["Manager", "Coordina team e attività della community.", "cerco"],
+  ["Staffer", "Fa rispettare le regole e supporta i giocatori in gioco.", "aperta"],
+  ["Builder", "Crea mappe e ambientazioni per le modalità di StarlyMC.", "aperta"],
+  ["Helper", "Aiuta i giocatori e mantiene l'ordine in gioco.", "aperta"],
+  ["Head Builder", "Guida il Building Team e supervisiona le costruzioni.", "chiusa"]
+];
+/* ====== FINE DATI ====== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const on = (id, fn) => { const e = $(id); if (e) fn(e); };
+
+/* Menu e piè di pagina */
+const NAV = [["Home","index.html"],["Regolamento","regolamento.html"],["Modalità","modalita.html"],["Guida","guida.html"],["Staff","staff.html"],["Vota","vota.html"]];
+const here = location.pathname.split("/").pop() || "index.html";
+on("site-header", h => {
+  h.innerHTML = `<a class="brand" href="index.html"><img src="img/logo.png" alt="StarlyMC"></a>
+    <button class="burger" id="burger" aria-label="Apri menu" aria-expanded="false">☰</button>
+    <nav id="menu">${NAV.map(([t,u]) => `<a href="${u}"${u === here ? ' class="on"' : ""}>${t}</a>`).join("")}<a href="store.html" class="only-m${here === "store.html" ? " on" : ""}">Store</a></nav>
+    <a class="btn btn-gold" href="store.html">Store</a>`;
+  const b = $("burger"), m = $("menu");
+  b.addEventListener("click", () => b.setAttribute("aria-expanded", m.classList.toggle("open")));
+  m.addEventListener("click", () => { m.classList.remove("open"); b.setAttribute("aria-expanded", false); });
+});
+const FOOT = [...NAV, ["Eventi","eventi.html"], ["Candidature","candidature.html"], ["Store","store.html"]];
+on("site-footer", f => f.innerHTML = `<div class="foot"><div class="foot-cols">
+  <div><h3>Esplora</h3>${FOOT.map(([t,u]) => `<a href="${u}">${t}</a>`).join("")}</div>
+  <div><h3>Community</h3>${LINKS.map(([t,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${SLUG[t] ? `<img src="https://cdn.simpleicons.org/${SLUG[t]}/ffffff" alt="" onerror="this.remove()">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>'}${esc(t)}</a>`).join("")}</div></div>
+  <p class="legal">StarlyMC © 2026. Non affiliato a Mojang o Microsoft. Minecraft è un marchio di Mojang Synergies AB.</p></div>`);
+
+document.querySelectorAll("#ip,.ipcopy").forEach(e => e.textContent = IP);
+on("ver", e => e.textContent = VERSION);
+on("apply", e => e.href = APPLY_URL);
+on("discord-hero", e => e.href = DISCORD);
+on("ticket-btn", e => e.href = TICKET_URL);
+
+on("pillars", e => e.innerHTML = [["Community italiana","Un posto accogliente dove trovare amici e compagni di avventura."],["Survival con i Poteri","Ogni giocatore Risveglia un Potere che cresce giocando."],["Eventi","Sfide e tornei con premi, annunciati su Discord."]]
+  .map(([t,d]) => `<div class="card pillar"><h3>${t}</h3><p>${d}</p></div>`).join(""));
+
+/* Modalità: slider */
+document.querySelectorAll(".modes").forEach(m => {
+  m.innerHTML = `<div class="slider"><div class="track">${MODES.map(([n,t,b,c,em,soon,link,bg,lab]) => bg
+    ? `<article class="slide img" style="--c:${esc(c)};--bg:url('${esc(bg)}')"><div class="sl-in"><span class="sl-ver">${VERSION}</span>${lab ? `<span class="tag">${esc(lab)}</span>` : ""}<h3>${esc(n)}</h3><p>${esc(t)}</p><ul class="bars">${b.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${link ? `<a class="btn btn-gold" href="${esc(link)}">Scopri di più</a>` : ""}</div></article>`
+    : `<article class="slide" style="--c:${esc(c)}"><div class="em" aria-hidden="true">${em}</div><div>${soon ? '<span class="tag">Prossimamente</span>' : ""}<h3>${esc(n)}</h3><p>${esc(t)}</p>${b.length ? `<ul>${b.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${link ? `<a class="btn btn-gold" href="${esc(link)}">Scopri di più</a>` : ""}</div></article>`).join("")}</div>
+    <button class="arr prev" aria-label="Precedente">‹</button><button class="arr next" aria-label="Successivo">›</button></div>
+    <div class="dots">${MODES.map(() => "<i></i>").join("")}</div>`;
+  const tr = m.querySelector(".track"), ds = [...m.querySelectorAll(".dots i")];
+  const step = () => tr.firstElementChild.offsetWidth + 19;
+  const upd = () => ds.forEach((d, j) => d.classList.toggle("on", j === Math.round(tr.scrollLeft / step())));
+  m.querySelector(".prev").onclick = () => tr.scrollBy({left: -step(), behavior: "smooth"});
+  m.querySelector(".next").onclick = () => tr.scrollBy({left: step(), behavior: "smooth"});
+  ds.forEach((d, j) => d.onclick = () => tr.scrollTo({left: j * step(), behavior: "smooth"}));
+  tr.addEventListener("scroll", upd); upd();
+});
+
+/* Eventi, guida, vota, regolamento */
+on("events", e => e.innerHTML = EVENTS.length
+  ? EVENTS.map(([t, d, x]) => `<div class="card"><span class="tag">${esc(d)}</span><h3>${esc(t)}</h3><p>${esc(x)}</p></div>`).join("")
+  : `<div class="card"><h3>Nessun evento in programma</h3><p>I prossimi eventi saranno annunciati su Discord.</p><a class="btn btn-violet" href="${esc(DISCORD)}" target="_blank" rel="noopener">Vai al Discord</a></div>`);
+on("past", e => e.innerHTML = PAST.map(([t, d, x]) => `<div class="card past"><span class="tag">${esc(d)}</span><h3>${esc(t)}</h3><p>${esc(x)}</p></div>`).join(""));
+on("wiki-list", e => e.innerHTML = WIKI.map(([t, d, u]) => { const k = u === "#" ? "div" : "a";
+  return `<${k} class="card" href="${esc(u)}" style="text-decoration:none"><h3>${esc(t)}</h3><p>${esc(d)}</p></${k}>`; }).join(""));
+on("vote-steps", e => e.innerHTML = VOTE_STEPS.map(([t, d], i) => `<div class="card vstep"><span class="n">${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join(""));
+on("vote-sites", e => { if (VOTE.length === 1) e.className = "grid vote-one"; });
+on("vote-sites", e => e.innerHTML = VOTE.map(([t, d, u], i) => `<div class="card site">${i === 0 && VOTE.length > 1 ? '<span class="tag">Principale</span>' : ""}<h3>${esc(t)}</h3><p>${esc(d)}</p><a class="btn btn-gold" href="${esc(u)}" target="_blank" rel="noopener">Vota su ${esc(t)}</a></div>`).join(""));
+on("rules-doc", e => {
+  e.innerHTML = `<aside class="card cats"><h3>Categorie</h3>${RULES_DOC.map(([t], i) => `<button data-i="${i}"><b>${i + 1}</b>${esc(t)}</button>`).join("")}</aside><div class="card doc" id="doc"></div>`;
+  const show = i => { const [t, note, secs] = RULES_DOC[i];
+    $("doc").innerHTML = `<h2>${esc(t)}</h2>${note ? `<div class="alert">${esc(note)}</div>` : ""}` + (secs.length
+      ? secs.map(([st, rs], si) => `<h3>${si + 1}. ${esc(st)}</h3>${rs.map(([rt, rd], ri) => `<p><span class="n">${ri + 1}</span><b>${esc(rt)}:</b> ${esc(rd)}</p>`).join("")}`).join("")
+      : `<p>In sviluppo: questa sezione sarà pubblicata prima dell'apertura.</p>`);
+    e.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i)); };
+  e.querySelectorAll("button").forEach(b => b.onclick = () => show(+b.dataset.i)); show(0);
+});
+
+/* Store */
+const PAL = [["#7c4dff","#1a0b4a"],["#ffb703","#4a2b00"],["#9b5de5","#2a0b3f"],["#5b2fc0","#0a0612"]];
+on("store-sections", e => {
+  e.innerHTML = STORE_SECTIONS.map(s => `<section id="${s.id}"><div class="sec-h"><h2>${esc(s.title)}</h2></div><div class="shop-grid">${s.items.map(([n, sub, p, tag, old], i) => {
+    const [a, b] = PAL[(i + (s.wide ? 1 : 0)) % PAL.length];
+    return `<div class="sc${s.wide ? " wide" : ""}" style="--a:${a};--b:${b}"><span class="rib">${esc(tag)}</span><h3>${esc(n)}</h3><p>${esc(sub)}</p>
+      <div class="pr">${p ? `<i class="coin"></i>${p.toLocaleString("it-IT")}${old ? ` <s>${old.toLocaleString("it-IT")}</s>` : ""}` : `<span class="soon-t">Presto disponibile</span>`}</div></div>`; }).join("")}</div></section>`).join("");
+});
+on("store-list", e => e.innerHTML = STARCOINS.map(([c, p, off], i) => `
+  <div class="card pack${i === STARCOINS.length - 1 ? " best" : ""}">
+    ${off ? `<span class="off">-${esc(off)}%</span>` : ""}
+    <div class="coins">${c.toLocaleString("it-IT")}</div><div>Starcoins</div>
+    <div class="price">${esc(p)} €</div>
+    ${STORE_URL ? `<a class="btn btn-gold" href="${esc(STORE_URL)}">Acquista</a>` : `<span class="btn btn-gold dis" aria-disabled="true">Presto disponibile</span>`}
+  </div>`).join(""));
+
+/* Staff */
+const av = (n, z) => NO_SKIN.includes(n) ? "" : `<img src="https://mc-heads.net/avatar/${encodeURIComponent(n)}/${z}" alt="" loading="lazy">`;
+on("staff-list", e => e.innerHTML = ROLES.map(([r, c, hi]) => {
+  const m = PEOPLE.filter(([, rs]) => rs.includes(r)).map(([n]) => n);
+  const open = CANDIDATURE.some(([cr, , st]) => cr === r && st !== "chiusa");
+  if (!m.length && !open) return "";
+  const body = !m.length ? `<span class="vac">Posizione libera${open ? ` · <a href="candidature.html">Candidati</a>` : ""}</span>`
+    : hi ? `<div class="members">${m.map(n => `<div class="mem">${av(n, 44)}<div><b>${esc(n)}</b><p>${esc(BIO[n] || "Presentazione in arrivo.")}</p></div></div>`).join("")}</div>`
+    : `<div class="chips">${m.map(n => `<span>${av(n, 24)}${esc(n)}</span>`).join("")}</div>`;
+  return `<div class="card role" style="--c:${esc(c)}"><h3>${esc(r)}</h3>${body}</div>`; }).join(""));
+const GR = [["cerco", "Cerchiamo attivamente"], ["aperta", "Candidature aperte"], ["chiusa", "Posizioni chiuse"]];
+on("cand-list", e => e.innerHTML = GR.map(([k, h]) => { const L = CANDIDATURE.filter(c => c[2] === k);
+  return L.length ? `<h2 class="sub-h">${h}</h2><div class="grid three">${L.map(([t, d]) => `<div class="card orole${k === "chiusa" ? " full" : ""}"><span class="st${k === "chiusa" ? "" : " ok"}">${k === "chiusa" ? "CHIUSA" : "APERTA"}</span>${k === "cerco" ? '<span class="tag">Cerchiamo</span>' : ""}<h3>${esc(t)}</h3><p>${esc(d)}</p>${k === "chiusa" ? '<span class="more dim">Al momento chiusa</span>' : `<a class="more" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Apri un ticket →</a>`}</div>`).join("")}</div>` : ""; }).join(""));
+
+/* Eventi */
+on("ev-feature", e => { const d = EVENTS_DONE[0]; if (!d) return;
+  const [date, n, meta, win, iscr, prize] = d;
+  const bits = [date, meta, win !== "—" && "Vincitore: " + win, prize !== "—" && prize + " in palio", iscr !== "—" && iscr + " iscritti"].filter(x => x && x !== "—");
+  e.innerHTML = `<div class="feature"><div><span class="badge">CONCLUSO</span><span class="kick">ULTIMO EVENTO</span><h2>${esc(n)}</h2><p>${bits.map(esc).join(" · ") || "Maggiori dettagli su Discord"}</p></div><a class="btn btn-ghost" href="${esc(DISCORD)}" target="_blank" rel="noopener">Apri su Discord ↗</a></div>`; });
+on("done-n", e => e.textContent = EVENTS_DONE.length);
+on("ev-table", e => e.innerHTML = `<div class="trow thead"><span>Data</span><span>Evento</span><span>Vincitori</span><span>Iscritti</span><span>Premio</span></div>` +
+  EVENTS_DONE.map(([d, n, m, w, i, p]) => `<div class="trow"><span>${esc(d)}</span><span><b>${esc(n)}</b><small>${esc(m)}</small></span><span>${w !== "—" ? `<img class="wav" src="https://mc-heads.net/avatar/${encodeURIComponent(w)}/24" alt="">` : ""}${esc(w)}</span><span>${esc(i)}</span><span class="gold">${esc(p)}</span></div>`).join(""));
+
+/* Guida */
+const cmdsHTML = () => COMMANDS.length
+  ? COMMANDS.map(([c, d]) => `<div class="cmd"><code>${esc(c)}</code><button data-c="${esc(c)}" aria-label="Copia ${esc(c)}">⧉</button><span>${esc(d)}</span></div>`).join("")
+  : `<p class="empty">I comandi saranno pubblicati all'apertura.</p>`;
+on("gcount", e => e.textContent = GUIDES.length);
+on("g-count", e => e.textContent = GUIDES.length);
+on("g-modes", e => e.innerHTML = `<a class="mcard searchable" href="guida-survival.html" style="--c:#5b2fc0"><span class="em">🌌</span><h3>Survival</h3><p>${GUIDES.length} guide</p></a>`);
+on("g-start", e => e.innerHTML = GUIDES.slice(0, 4).map(([t], i) => `<a class="card lift searchable" href="guida-survival.html"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3></a>`).join(""));
+on("g-list", e => e.innerHTML = GUIDES.map(([t, d], i) => `<div class="card gcard"><span class="gn">${i + 1}</span><span class="st">IN ARRIVO</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join(""));
+on("g-cmds", e => e.innerHTML = cmdsHTML());
+on("g-cmds-side", e => e.innerHTML = cmdsHTML());
+on("q", q => q.addEventListener("input", () => { const v = q.value.trim().toLowerCase();
+  document.querySelectorAll(".searchable,.cmd").forEach(x => x.hidden = !!v && !x.textContent.toLowerCase().includes(v)); }));
+document.addEventListener("click", async ev => { const b = ev.target.closest("[data-c]"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = "✓"; } catch { b.textContent = "!"; }
+  setTimeout(() => b.textContent = "⧉", 1500); });
+
+/* Store: barra, catalogo */
+on("storebar", e => e.innerHTML = `<div class="tabs">${[["Vetrina","store.html"],["Catalogo","catalogo.html"],["Starcoins","starcoins.html"]].map(([t, u]) => `<a href="${u}"${u === here ? ' class="on"' : ""}>${t}</a>`).join("")}</div><a class="btn btn-gold" href="starcoins.html"><i class="coin"></i>Acquista Starcoins</a>`);
+const powersHTML = () => POWERS.map(([em, n, c, sfx, others]) =>
+  `<div class="card power" style="--c:${c}"><h3>${em} ${esc(n)}</h3><h4>Tools custom</h4><div class="chips">${TOOLS.map(([t, f]) => `<span>${esc(t)} ${esc(f ? sfx[0] : sfx[1])}</span>`).join("")}</div><h4>Altri cosmetici</h4><div class="chips">${others.map(o => `<span>${esc(o)}</span>`).join("")}</div></div>`).join("");
+on("catalog", e => {
+  e.innerHTML = `<aside class="cat-nav"><div class="ind"></div>${CATALOG.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join("")}</aside>
+    <div class="cat-main">${CATALOG.map(([id, t, d, items], k) => `<section id="${id}"><h2>${esc(t)}</h2><p class="lead">${esc(d)}</p>${id === "poteri" ? powersHTML()
+      : `<div class="shop-grid">${(items.length ? items : [[t, "In arrivo"]]).map(([n, s]) => { const [a, b] = PAL[k % PAL.length];
+        return `<div class="sc" style="--a:${a};--b:${b}"><span class="rib">Prossimamente</span><h3>${esc(n)}</h3><p>${esc(s)}</p><div class="pr"><span class="soon-t">Presto disponibile</span></div></div>`; }).join("")}</div>`}</section>`).join("")}</div>`;
+  const links = [...e.querySelectorAll(".cat-nav a")], ind = e.querySelector(".ind");
+  const set = a => { if (!a) return; links.forEach(l => l.classList.toggle("on", l === a)); ind.style.transform = `translateY(${a.offsetTop}px)`; ind.style.height = a.offsetHeight + "px"; };
+  const io = new IntersectionObserver(es => es.forEach(x => x.isIntersecting && set(links.find(l => l.hash === "#" + x.target.id))), {rootMargin: "-30% 0px -60% 0px"});
+  e.querySelectorAll(".cat-main section").forEach(s => io.observe(s)); set(links[0]);
+});
+
+/* Copia IP e stato server */
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+  const old = b.textContent;
+  try { await navigator.clipboard.writeText(IP); b.textContent = b.textContent.length > 2 ? "IP copiato!" : "✓"; } catch { b.textContent = "Copia a mano"; }
+  setTimeout(() => b.textContent = old, 2000);
+}));
+on("status", st => {
+  const offline = () => st.textContent = new Date() < OPENING ? "🟣 Apertura il 28 novembre 2026" : "🔴 Server offline al momento";
+  fetch(`https://api.mcsrvstat.us/3/${IP}`).then(r => r.json())
+    .then(d => st.textContent = d.online ? `🟢 ${d.players.online} ${d.players.online === 1 ? "giocatore online" : "giocatori online"} su ${d.players.max}` : offline())
+    .catch(offline);
+});
+
+/* Stelle animate (solo home) */
+on("stars", cv => {
+  const ctx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let w, h, stars = [];
+  const cols = ["#ffffff", "#ffd23f", "#b693ff"];
+  function size() {
+    w = cv.width = cv.offsetWidth; h = cv.height = cv.offsetHeight;
+    stars = Array.from({length: Math.round(w * h / 9000)}, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + .4,
+      s: Math.random() * .25 + .05, p: Math.random() * 6.28, c: cols[Math.floor(Math.random() * 3)]
+    }));
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      if (!still) { s.y += s.s; if (s.y > h) { s.y = 0; s.x = Math.random() * w; } }
+      ctx.globalAlpha = .4 + .6 * Math.sin(t / 700 + s.p) ** 2;
+      ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill();
+    }
+    if (!still) requestAnimationFrame(draw);
+  }
+  size(); addEventListener("resize", size); requestAnimationFrame(draw);
+});
