@@ -3,8 +3,8 @@
    Nel testo: "## " = titolo di sezione, "- " = elenco, "1. " = elenco numerato. */
 const GUIDE_TESTO = `======================================================================
 GUIDA 1
-TITOLO: Benvenuto su StarlyMC: i primi passi
-DESCRIZIONE BREVE: Cos'è StarlyMC e cosa fare appena entri.
+TITOLO: Benvenuto nel Survival di StarlyMC: i primi passi
+DESCRIZIONE BREVE: Cos'è il Survival di StarlyMC e cosa fare appena entri.
 ======================================================================
 
 StarlyMC è un Survival in cui ogni giocatore ha un POTERE che cresce giocando e può unirsi ad altri in una COSTELLAZIONE: un gruppo con un territorio, una cassa comune e bonus condivisi.
