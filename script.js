@@ -5,7 +5,7 @@ const OPENING = new Date("2026-11-28T00:00:00+01:00");
 const DISCORD = "https://discord.gg/PVDfrhpdsn";
 const TICKET_URL = "https://discord.gg/x9NjqRfFSt";   // ticket per le candidature
 const APPLY_URL = TICKET_URL;
-const STORE_URL = "";        // quando avremo Tebex, metti qui il link dello store
+const STORE_URL = "https://starlymc-store.tebex.store/";   // il pulsante Store porta qui
 
 const MODES = [              // [nome, frase, [punti], colore, emoji, prossimamente?, link, sfondo, etichetta]
   ["Survival", "La Survival di StarlyMC", ["Poteri", "Costellazioni", "Economia", "Pets e Cosmetici", "Ranks", "Eventi"], "#5b2fc0", "🌌", false, "survival.html", "img/bg-survival.jpg", "Season I"],
@@ -60,15 +60,6 @@ const WIKI = [
   ["I Poteri", "Come si Risvegliano e crescono.", "guida-survival.html"],
   ["Le Costellazioni", "Claim, membri e ruoli.", "guida-survival.html"]
 ];
-const GUIDES = [             // [titolo, descrizione]
-  ["Introduzione", "Cos'è StarlyMC e come iniziare."],
-  ["I Poteri", "Il Risveglio e come crescono giocando."],
-  ["Le Costellazioni", "Claim, membri e ruoli dei gruppi."],
-  ["I Vagabondi", "Il percorso di chi gioca da solo."],
-  ["Cosmetici dei Poteri", "Tools custom e altri cosmetici."],
-  ["Starcoins e store", "Come funzionano gli acquisti."]
-];
-const COMMANDS = [];         // [comando, descrizione], es. ["/spawn", "Torna allo spawn."]
 const TOOLS = [["Spada", 1], ["Ascia", 1], ["Piccone", 0], ["Lancia", 1], ["Arco", 0], ["Pala", 1], ["Zappa", 1]];
 const POWERS = [             // [emoji, nome, colore, [suffisso femm., maschile], altri cosmetici]
   ["🔥", "Potere del Fuoco", "#ff7a1a", ["infuocata", "infuocato"], ["Fuoco Grigio", "Fuoco Nero/fumetto"]],
@@ -132,21 +123,53 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const on = (id, fn) => { const e = $(id); if (e) fn(e); };
 
+/* Guide: lette da guide-testo.js */
+const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function guideHTML(body) {
+  const out = []; let list = null;
+  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  const inline = s => { const m = s.match(/^(.{2,70}?):\s(.+)$/);
+    return m ? (m[1].startsWith("/") ? `<code>${esc(m[1])}</code> ${esc(m[2])}` : `<b>${esc(m[1])}:</b> ${esc(m[2])}`) : esc(s); };
+  body.split(/\r?\n/).forEach(raw => { const l = raw.trim();
+    if (!l) close();
+    else if (l.startsWith("## ")) { close(); out.push(`<h3>${esc(l.slice(3))}</h3>`); }
+    else if (l.startsWith("- ")) { if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(l.slice(2))}</li>`); }
+    else if (/^\d+\.\s/.test(l)) { if (list !== "ol") { close(); out.push("<ol>"); list = "ol"; } out.push(`<li>${esc(l.replace(/^\d+\.\s/, ""))}</li>`); }
+    else { close(); out.push(`<p>${esc(l)}</p>`); } });
+  close(); return out.join("");
+}
+function parseGuide(raw) {
+  const parts = String(raw).split(/^={10,}[ \t]*\r?$/m).map(x => x.trim());
+  const guides = [], commands = [];
+  for (let i = 1; i < parts.length - 1; i += 2) {
+    const head = parts[i], body = parts[i + 1];
+    if (/^COMANDI RAPIDI/i.test(head)) {
+      let grp = null;
+      body.split(/\r?\n/).forEach(l => { l = l.trim(); if (!l) return;
+        if (l.startsWith("- ")) { if (grp) grp.items.push(l.slice(2)); } else { grp = {name: l, items: []}; commands.push(grp); } });
+    } else {
+      const t = (head.match(/^TITOLO:\s*(.+)$/m) || [])[1], d = (head.match(/^DESCRIZIONE BREVE:\s*(.+)$/m) || [])[1] || "";
+      if (t) guides.push({title: t.trim(), desc: d.trim(), slug: slug(t), html: guideHTML(body), text: (t + " " + d + " " + body).toLowerCase()});
+    }
+  }
+  return {guides, commands};
+}
+
 /* Menu e piè di pagina */
 const NAV = [["Home","index.html"],["Regolamento","regolamento.html"],["Modalità","modalita.html"],["Guida","guida.html"],["Staff","staff.html"],["Vota","vota.html"]];
 const here = location.pathname.split("/").pop() || "index.html";
 on("site-header", h => {
   h.innerHTML = `<a class="brand" href="index.html"><img src="img/logo.png" alt="StarlyMC"></a>
     <button class="burger" id="burger" aria-label="Apri menu" aria-expanded="false">☰</button>
-    <nav id="menu">${NAV.map(([t,u]) => `<a href="${u}"${u === here ? ' class="on"' : ""}>${t}</a>`).join("")}<a href="store.html" class="only-m${here === "store.html" ? " on" : ""}">Store</a></nav>
-    <a class="btn btn-gold" href="store.html">Store</a>`;
+    <nav id="menu">${NAV.map(([t,u]) => `<a href="${u}"${u === here ? ' class="on"' : ""}>${t}</a>`).join("")}<a href="${STORE_URL}" target="_blank" rel="noopener" class="only-m">Store</a></nav>
+    <a class="btn btn-gold" href="${STORE_URL}" target="_blank" rel="noopener">Store</a>`;
   const b = $("burger"), m = $("menu");
   b.addEventListener("click", () => b.setAttribute("aria-expanded", m.classList.toggle("open")));
   m.addEventListener("click", () => { m.classList.remove("open"); b.setAttribute("aria-expanded", false); });
 });
-const FOOT = [...NAV, ["Eventi","eventi.html"], ["Candidature","candidature.html"], ["Store","store.html"]];
+const FOOT = [...NAV, ["Eventi","eventi.html"], ["Candidature","candidature.html"], ["Store", STORE_URL, 1]];
 on("site-footer", f => f.innerHTML = `<div class="foot"><div class="foot-cols">
-  <div><h3>Esplora</h3>${FOOT.map(([t,u]) => `<a href="${u}">${t}</a>`).join("")}</div>
+  <div><h3>Esplora</h3>${FOOT.map(([t,u,x]) => `<a href="${u}"${x ? ' target="_blank" rel="noopener"' : ""}>${t}</a>`).join("")}</div>
   <div><h3>Community</h3>${LINKS.map(([t,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${SLUG[t] ? `<img src="https://cdn.simpleicons.org/${SLUG[t]}/ffffff" alt="" onerror="this.remove()">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>'}${esc(t)}</a>`).join("")}</div></div>
   <p class="legal">StarlyMC © 2026. Non affiliato a Mojang o Microsoft. Minecraft è un marchio di Mojang Synergies AB.</p></div>`);
 
@@ -235,18 +258,33 @@ on("ev-table", e => e.innerHTML = `<div class="trow thead"><span>Data</span><spa
   EVENTS_DONE.map(([d, n, m, w, i, p]) => `<div class="trow"><span>${esc(d)}</span><span><b>${esc(n)}</b><small>${esc(m)}</small></span><span>${w !== "—" ? `<img class="wav" src="https://mc-heads.net/avatar/${encodeURIComponent(w)}/24" alt="">` : ""}${esc(w)}</span><span>${esc(i)}</span><span class="gold">${esc(p)}</span></div>`).join(""));
 
 /* Guida */
-const cmdsHTML = () => COMMANDS.length
-  ? COMMANDS.map(([c, d]) => `<div class="cmd"><code>${esc(c)}</code><button data-c="${esc(c)}" aria-label="Copia ${esc(c)}">⧉</button><span>${esc(d)}</span></div>`).join("")
-  : `<p class="empty">I comandi saranno pubblicati all'apertura.</p>`;
+const GUIDE_DB = typeof GUIDE_TESTO === "string" ? parseGuide(GUIDE_TESTO) : {guides: [], commands: []};
+const GUIDES = GUIDE_DB.guides;
+const gLink = g => `guida-leggi.html?g=${g.slug}`;
+const cmdRows = items => items.map(it => { const m = it.match(/^(\/[^:]+?):\s(.+)$/);
+  return m ? `<div class="cmd"><code>${esc(m[1])}</code><button data-c="${esc(m[1])}" aria-label="Copia ${esc(m[1])}">⧉</button><span>${esc(m[2])}</span></div>`
+    : `<div class="cmd">${it.split(/,\s*/).map(c => `<code>${esc(c)}</code>`).join("")}</div>`; }).join("");
+const cmdsGroups = () => GUIDE_DB.commands.length ? GUIDE_DB.commands.map(g => `<div class="cgrp"><h4>${esc(g.name)}</h4>${cmdRows(g.items)}</div>`).join("") : `<p class="empty">I comandi saranno pubblicati a breve.</p>`;
+const cmdsTop = () => { const r = GUIDE_DB.commands.flatMap(g => g.items).filter(i => /^\/[^:]+:\s/.test(i)).slice(0, 8); return r.length ? cmdRows(r) : `<p class="empty">I comandi saranno pubblicati a breve.</p>`; };
 on("gcount", e => e.textContent = GUIDES.length);
 on("g-count", e => e.textContent = GUIDES.length);
 on("g-modes", e => e.innerHTML = `<a class="mcard searchable" href="guida-survival.html" style="--c:#5b2fc0"><span class="em">🌌</span><h3>Survival</h3><p>${GUIDES.length} guide</p></a>`);
-on("g-start", e => e.innerHTML = GUIDES.slice(0, 4).map(([t], i) => `<a class="card lift searchable" href="guida-survival.html"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3></a>`).join(""));
-on("g-list", e => e.innerHTML = GUIDES.map(([t, d], i) => `<div class="card gcard"><span class="gn">${i + 1}</span><span class="st">IN ARRIVO</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join(""));
-on("g-cmds", e => e.innerHTML = cmdsHTML());
-on("g-cmds-side", e => e.innerHTML = cmdsHTML());
+on("g-start", e => e.innerHTML = GUIDES.slice(0, 4).map((g, i) => `<a class="card lift searchable" href="${gLink(g)}"><span class="num">0${i + 1}</span><h3>${esc(g.title)}</h3></a>`).join(""));
+on("g-list", e => e.innerHTML = GUIDES.map((g, i) => `<a class="card gcard lift" href="${gLink(g)}"><span class="gn">${i + 1}</span><span class="st ok">LEGGI</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p></a>`).join(""));
+on("g-cmds", e => e.innerHTML = cmdsTop());
+on("g-cmds-side", e => e.innerHTML = cmdsGroups());
+on("guide-article", e => {
+  const cur = Math.max(0, GUIDES.findIndex(g => g.slug === new URLSearchParams(location.search).get("g")));
+  const g = GUIDES[cur]; if (!g) { e.innerHTML = "<p>Guida non trovata.</p>"; return; }
+  document.title = `${g.title} | StarlyMC`;
+  const nav = (x, lab) => x ? `<a class="btn btn-ghost" href="${gLink(x)}">${lab}</a>` : "<span></span>";
+  e.innerHTML = `<p class="kicker">GUIDA ${cur + 1} DI ${GUIDES.length}</p><h1>${esc(g.title)}</h1><p class="lead">${esc(g.desc)}</p><div class="gbody">${g.html}</div><div class="pn">${nav(GUIDES[cur - 1], "← Precedente")}${nav(GUIDES[cur + 1], "Successiva →")}</div>`;
+  on("guide-list", l => l.innerHTML = GUIDES.map((x, i) => `<a href="${gLink(x)}"${i === cur ? ' class="on"' : ""}><b>${i + 1}</b>${esc(x.title)}</a>`).join(""));
+});
 on("q", q => q.addEventListener("input", () => { const v = q.value.trim().toLowerCase();
-  document.querySelectorAll(".searchable,.cmd").forEach(x => x.hidden = !!v && !x.textContent.toLowerCase().includes(v)); }));
+  document.querySelectorAll(".searchable,.cmd").forEach(x => x.hidden = !!v && !x.textContent.toLowerCase().includes(v));
+  on("g-results", r => { const m = v.length > 1 ? GUIDES.filter(g => g.text.includes(v)) : []; r.hidden = !m.length;
+    r.innerHTML = m.map(g => `<a class="card lift" href="${gLink(g)}"><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p></a>`).join(""); }); }));
 document.addEventListener("click", async ev => { const b = ev.target.closest("[data-c]"); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = "✓"; } catch { b.textContent = "!"; }
   setTimeout(() => b.textContent = "⧉", 1500); });
